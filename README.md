@@ -13,6 +13,19 @@ cargo run --locked -- migrate
 cargo run --locked -- serve
 ```
 
+The PostgreSQL client uses [SQLx's AWS-LC rustls backend](https://docs.rs/sqlx/0.8.6/sqlx/#tls-support)
+with hybrid X25519MLKEM768 preferred and classical fallback available. Hybrid negotiation
+requires a compatible database server; this does not make every database connection
+post-quantum. Use `sslmode=verify-full` and `sslrootcert=/path/to/ca.pem` in
+`DATABASE_URL` to verify a private server's certificate and hostname. Existing SQLx
+SSL-mode semantics apply: `require` alone does not authenticate the server.
+
+Reqwest also uses AWS-LC with its bundled WebPKI roots. Keeping one rustls provider
+avoids ambiguity in SQLx's `verify-ca` certificate verifier. The selected
+[rustls defaults](https://docs.rs/rustls/0.23.44/rustls/crypto/aws_lc_rs/static.DEFAULT_KX_GROUPS.html)
+retain classical groups for compatibility. This client configuration does not add TLS
+to the observer's HTTP listeners or change deployment trust settings.
+
 `serve` requires `GITHUB_WEBHOOK_SECRET`. Configure GitHub to send JSON to `https://your-public-host/webhook` with that same secret. HMAC SHA-256 is verified over the original request bytes with a constant-time comparison. The internal listener binds loopback by default. Container deployments can explicitly set `INTERNAL_BIND=0.0.0.0:9090` and restrict that port with private networking. Never expose the internal listener publicly.
 
 | Variable | Default | Purpose |
