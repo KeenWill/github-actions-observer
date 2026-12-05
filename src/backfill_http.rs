@@ -27,6 +27,10 @@ impl GitHub {
         max_requests: u64,
         reserve: u64,
     ) -> Result<Self> {
+        // Reqwest's no-provider mode requires an installed default. Concurrent
+        // constructors may race; with AWS-LC as the sole provider, the winner
+        // installs the same configuration for all callers.
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         Ok(Self {
             client: Client::builder()
                 .user_agent("github-actions-observer")

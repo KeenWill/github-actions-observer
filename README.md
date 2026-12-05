@@ -20,7 +20,8 @@ post-quantum. Use `sslmode=verify-full` and `sslrootcert=/path/to/ca.pem` in
 `DATABASE_URL` to verify a private server's certificate and hostname. Existing SQLx
 SSL-mode semantics apply: `require` alone does not authenticate the server.
 
-Reqwest also uses AWS-LC with its bundled WebPKI roots. Keeping one rustls provider
+Reqwest installs the AWS-LC default before constructing its client and keeps its
+bundled WebPKI roots. Keeping one rustls provider
 avoids ambiguity in SQLx's `verify-ca` certificate verifier. The selected
 [rustls defaults](https://docs.rs/rustls/0.23.44/rustls/crypto/aws_lc_rs/static.DEFAULT_KX_GROUPS.html)
 retain classical groups for compatibility. This client configuration does not add TLS

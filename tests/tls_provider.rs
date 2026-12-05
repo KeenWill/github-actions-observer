@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 #[test]
-fn sqlx_verify_ca_and_http_can_select_the_default_provider() {
+fn sqlx_verify_ca_can_select_the_default_provider() {
     // SQLx's verify-ca path constructs this verifier without an explicit provider.
     // Adding a second provider can panic here before certificate validation begins.
     let verifier =
@@ -11,5 +11,4 @@ fn sqlx_verify_ca_and_http_can_select_the_default_provider() {
         verifier,
         Err(rustls::client::VerifierBuilderError::NoRootAnchors)
     ));
-    reqwest::Client::builder().build().unwrap();
 }
